@@ -1,0 +1,1523 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Earliest Arrival for Prescribed Pairs Is EXPTIME-Complete on a Fixed Network},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Discrete multicommodity flows over time and simultaneous volume guarantees},
+  bookmarksnumbered=true
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\EXPTIME}{\mathsf{EXPTIME}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\E}{\mathbb{E}}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{0pt}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+
+\title{Earliest Arrival for Prescribed Pairs Is\\
+EXPTIME-Complete on a Fixed Network}
+\author{Qian Peng\thanks{Corresponding author: \texttt{qianpeng@student.unimelb.edu.au}}
+\and Peiwei Wu}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each deadline in a discrete multicommodity flow network, let the target be the
+maximum total volume deliverable by that deadline. We prove that deciding whether
+one fractional flow meets all targets is $\EXPTIME$-complete, even on a fixed
+acyclic network with fixed source--sink pairs and unit capacities. Only the transit
+times, supplies and horizon vary, in binary. In the reduction every target has
+an integral witness and the whole target curve is a sum of capped linear functions.
+Meeting the early targets forces the later shipments to encode a deterministic
+computation. With an explicit time expansion, linear programming computes the
+best common fraction of all targets. For $k$ pairs, the worst-case approximation
+factor in volume has supremum $k$. With $L=\min\{T+1,|V|\}$, we also obtain
+an upper bound of $\ln L+\ln\ln L+O(1)$ and examples requiring
+$(1-o(1))\ln L$. For binary input we achieve factor $k$ by a polynomial-time
+algorithm that returns the route of any specified portion of flow.
+\end{abstract}
+
+\section{Introduction}
+
+A planner can optimize a network for each of two deadlines and still have
+no way to carry out both plans. Consider two arcs of unit capacity in series.
+One shipment must use both arcs to arrive by the first deadline. Two other
+shipments can each use just one of them to arrive by the second deadline.
+If all three need the same entry slots, the planner can deliver the first
+shipment on time or delay it by one slot and deliver all three by the second
+deadline. This conflict persists when the shipments can be split arbitrarily.
+Example~\ref{ex:two} gives the exact network and shows that the best common
+fraction of the two targets is $3/5$.
+
+In a network with prescribed destinations, how hard is it to decide whether
+such conflicts can all be avoided? We exhibit a single network on which this
+question encodes an exponential-time computation. The graph and all commodity pairs are fixed. The input determines
+how long a stream of shipments runs and which entries of two streams meet
+on a shared arc. Every deadline optimum in isolation is easy to evaluate.
+The computational difficulty arises when the same choice of routes must
+work at every deadline.
+
+\subsection{The model and the results}
+
+Let $\mathcal{N}=(V,E)$ be a finite directed network. Commodity $i$, for $1\le i\le k$
+with $k\ge1$, has stock $b_i$ at $s_i$ at time zero and a prescribed sink
+$d_i\ne s_i$. Pairs may share vertices. Arc $e$ has a positive integer transit
+time $\tau_e$ and capacity $u_e$ on the total volume \emph{entering} it at
+each integer time. Entry at time $a$ gives arrival at $a+\tau_e$. Waiting
+at any vertex is unrestricted. Unused stock may stay at its source. Supplies
+and capacities are nonnegative rationals, integral for the integral problem.
+Zero-capacity arcs can be deleted.
+
+A schedule $f$ assigns nonnegative volumes to timed routes from each source
+to its own sink, subject to stock and entry capacities. In an integral schedule
+these volumes are integers. We count deliveries at the instant of arrival,
+including the deadline itself. For an integer horizon $T\ge0$ put
+\[
+ A_f(t)=\text{total volume delivered by }t,\qquad
+ F(t)=\max_f A_f(t) \qquad (0\le t\le T).
+\]
+The maximum uses the same class of schedules as the question under
+consideration. An \emph{earliest arrival flow} satisfies $A_f(t)=F(t)$ for
+all $t$. More generally, factor $\alpha\ge1$ means that
+$A_f(t)\ge F(t)/\alpha$ for every $t$. A deadline with $F(t)=0$ imposes no
+condition. If all targets vanish we take the best factor to be one.
+Write $\pos{a}=\max\{0,a\}$.
+
+\begin{theorem}[Simultaneous attainment]\label{thm:exact}
+For fractional flow, earliest arrival existence is $\EXPTIME$-complete under
+polynomial-time many-one reductions with binary numerical data. Hardness holds
+on one fixed directed acyclic graph with unit capacities and a fixed list of
+pairs. Only $\tau_e$, $b_i$ and $T$ vary. On this family one can supply the
+formula
+\begin{equation}\label{eq:ramp}
+ F(t)=\sum_i \min\{b_i,\pos{t-\ell_i+1}\},
+\end{equation}
+where every route of commodity $i$ has transit length $\ell_i$. Each $F(t)$
+is attainable separately by an integral flow.
+
+Given the explicit time expansion, one can decide fractional existence and
+compute the largest common fraction of the targets in polynomial time.
+\end{theorem}
+
+For integral flow we prove $\NP$-hardness at horizon six with unit capacities,
+transit times and supplies. We state the membership assertion separately in
+Proposition~\ref{prop:int}, since verifying an arbitrary integral optimum
+curve is a different problem.
+
+\begin{theorem}[Volume at the original deadlines]\label{thm:approx}
+Put $L=\min\{T+1,|V|\}$. For fractional flows the following bounds hold.
+\begin{enumerate}
+\item In polynomial time in the expansion one can attain factor
+$\min\{k,C_L\}$, where the explicit constants in~\eqref{eq:constants} satisfy
+$C_L=\ln L+\ln\ln L+O(1)$ as $L\to\infty$.
+\item For fixed $k$ the supremum of the best possible factors is $k$.
+There are instances with growing $k$ requiring $(1-o(1))\ln L$.
+Both lower bounds allow arbitrary computation.
+\item In polynomial time in the binary input one can specify a factor-$k$
+flow by an algorithm returning a complete timed route for each rational
+volume label. A polynomial list of paths, departure intervals and rates can
+be computed with factor $k(\ln |V|+\ln\ln |V|+O(1))$.
+\end{enumerate}
+For integral schedules the required factor can be arbitrarily large already
+with two pairs.
+\end{theorem}
+
+Here a volume label indexes a point of an interval whose length is the
+delivered volume. Query time includes the bit length of the label. The
+representation gives no polynomial bound for summing all labels using a
+given arc at a particular time. Section~\ref{sec:binary} explains why this
+distinction matters.
+
+\subsection{Relation to earlier work}
+
+Ford and Fulkerson~\cite{ff58} related maximum dynamic flow for a single
+horizon to static flow. Gale~\cite{gale} established simultaneous optimality
+for a single source and sink. The algorithms of Wilkinson~\cite{wilkinson}
+and Minieka~\cite{minieka} connect this property to successive shortest paths
+and lexicographic maximization. Hoppe and Tardos~\cite{ht} gave an
+approximation scheme for the single-pair problem. Fleischer~\cite{fleischer}
+studied universally maximum flows with zero transit times and piecewise-constant capacities.
+For multiple sources and one sink, Baumann and Skutella~\cite{bs} gave
+an exact algorithm strongly polynomial in the combined input and output
+size. Disser and Skutella~\cite[Corollary~1.9]{ds} proved that determining the average
+arrival time of an earliest arrival flow is $\NP$-hard. Their statistic
+aggregates the entire curve. Our single-pair algorithm queries only selected
+values of that curve and traces one route at a time.
+
+With multiple sinks an earliest arrival transshipment may fail to exist
+even when supplies can serve any demand~\cite{ss}. In that setting
+Gro{\ss}, Kappmeier, D.~R.~Schmidt and M.~Schmidt~\cite{gkss} established
+a tight factor of two in value. Prescribing the destination of each unit
+removes the freedom to exchange destinations at a shared vertex. This
+explains why the unbounded losses in Theorem~\ref{thm:approx} are compatible
+with their result.
+
+Hall, Hippler and Skutella~\cite{hhs} proved hardness results for
+multicommodity flows over time, including feasibility by a given horizon.
+For networks of outdegree at most one, their earliest arrival condition
+compares cumulative flow into each vertex. Fleischer and Skutella~\cite{fs} studied approximation
+of quickest flows. Gro{\ss} and Skutella~\cite{gs} gave an approximation
+scheme for multicommodity flows over time without intermediate storage.
+Here the objective counts only deliveries to the prescribed sinks, holding
+is allowed, and every comparison uses the original deadline. In particular,
+a procedure for optimizing at one horizon would still leave the compatibility
+question in Theorem~\ref{thm:exact}.
+
+\paragraph{Organization.}
+Sections~\ref{sec:expansion}--\ref{sec:tape} prove Theorem~\ref{thm:exact}.
+Sections~\ref{sec:prices}--\ref{sec:chain} prove Theorem~\ref{thm:approx}.
+Appendix~\ref{app:lp} gives the linear programming details.
+Appendix~\ref{app:dispatch} treats online dispatch with two units and
+a clairvoyant benchmark. Appendix~\ref{app:checks} describes the finite checks.
+
+\section{One flow and a certificate for each deadline}\label{sec:expansion}
+
+Make a copy $(v,a)$ of each vertex at every time $0\le a\le T$. Add waiting
+arcs to the next copy and a travel arc from $(v,a)$ to $(w,a+\tau_e)$
+whenever $e=vw$ and $a+\tau_e\le T$. For each commodity use its own
+conservation equations, an injection of at most $b_i$ at $(s_i,0)$, and
+exits from all copies of $d_i$. Share the capacity of each travel arc among
+the commodities. Unused stock need never be injected.
+
+All arcs advance time. Following positive flow from an injection to an exit
+and subtracting the minimum on that path gives a decomposition into timed
+routes, since each subtraction eliminates at least one positive variable.
+A route visiting its sink early can be truncated on first arrival, which
+can only improve its prefixes. In particular, allowing later exits in this
+formulation leaves both the individual maxima and the existence question
+unchanged. The feasible set contains zero and is compact, since total stock
+bounds every variable.
+
+Write the inequalities as $Bz\le b$, including signs and both directions
+of equalities. Let $c_t z$ count exits through time $t$. One feasibility
+test for simultaneous attainment is
+\begin{equation}\label{eq:cert}
+ Bz\le b,\qquad
+ \lambda_t\ge0,\qquad \lambda_t^\top B=c_t,\qquad
+ \lambda_t^\top b=c_t z \qquad (0\le t\le T).
+\end{equation}
+Every deadline has a separate dual certificate, but there is only one
+primal vector. Indeed, $c_t z'\le\lambda_t^\top b$ for every feasible $z'$.
+
+For the converse, at a maximizer of a linear objective the objective vector
+belongs to the cone generated by the active row normals. To see this, a
+dependence among generators with positive coefficients allows one to vary
+the coefficients until one vanishes and none becomes negative. Hence the
+cone is a finite union of cones on independent sets, each closed by
+continuity of coordinates on its span. If the objective lies outside, take
+a closest point in the cone. The residual from that point to the objective
+has nonpositive inner product with every generator, by perturbing toward
+that generator, and is orthogonal to the closest point by scaling. Moving
+a small distance along the residual preserves every active inequality
+and every strict slack, yet strictly increases the objective. This proves
+the assertion and supplies the multipliers in~\eqref{eq:cert}.
+
+For a prescribed rational fraction $\rho>0$ replace the last equation
+by $c_tz\ge\rho\lambda_t^\top b$. To optimize $\rho$, first compute the
+individual $F(t)$, then maximize $0\le\rho\le1$ subject to $Bz\le b$ and
+$c_tz\ge\rho F(t)$. This order keeps the system linear. Rational linear
+programming~\cite{khachiyan} takes polynomial time in the expanded size
+(see Appendix~\ref{app:lp}). There are $T+1$ layers and at most $T+1$
+dual copies. If the binary input has length $n$, the total running time is
+$2^{O(n)}$. This proves the upper bounds of Theorem~\ref{thm:exact}.
+
+\section{How deadlines enforce shifted clauses}\label{sec:streams}
+
+A single shared arc can test a literal. If a variable sends a fraction $x$
+on its true path, the arc on its false path has residual capacity $x$.
+Two further properties are needed. The test must see the correct entry
+of the variable stream even when waiting is allowed, and a failed test
+must leave every separate optimum unchanged. We obtain both properties
+by giving the test a fallback path that is available only at the expense
+of early deliveries of a second commodity.
+
+\paragraph{Streams and their relaxation.}
+
+Each name $X$ denotes a sequence $X[0],\ldots,X[H-1]$ with $H\ge1$.
+A clause template $C$ gives one clause for each
+$0\le i<h_C\le H$. Each occurrence in $C$ reads $X[i+d]$ or its negation,
+where $0\le d\le H-h_C$. Names in the same template are distinct.
+A range $l\le q\le r$ with references $q+\delta$ is represented by
+$h_C=r-l+1$ and offsets $d=l+\delta$. Empty ranges are omitted.
+All numbers are binary. We use at most three literals per clause.
+
+In the fractional relaxation, entries lie in $[0,1]$, negation sends $x$
+to $1-x$, and the literal values in a clause must sum to at least one.
+For example, the two templates for $Y[i]=X[i+d]$ give the inequalities
+\[
+ (1-Y[i])+X[i+d]\ge1,\qquad Y[i]+(1-X[i+d])\ge1.
+\]
+These inequalities enforce equality even on fractional inputs. By contrast,
+the four possible choices of signs in a two-variable disjunction, imposed
+together, admit the assignment $(1/2,1/2)$ but exclude all Boolean assignments.
+
+\begin{lemma}[Realization of clauses]\label{lem:compiler}
+In polynomial time in the template description one can construct a unit-capacity
+acyclic network with the curve~\eqref{eq:ramp}. It has a fractional earliest
+arrival flow exactly when the relaxation is feasible, and an integral one
+exactly when the clauses have a Boolean solution. For fixed names, templates,
+occurrence order and signs, changing $H,h_C$ and the offsets changes only
+numerical data.
+\end{lemma}
+
+\begin{proof}
+All arcs have unit capacity. Each occurrence
+gets its own unit-time arc on the track for which its literal is false. On
+each track assign these arcs successive entry offsets $b=2,4,\ldots$ measured
+from the stream departure. Choose a common duration $D$ satisfying
+\begin{equation}\label{eq:lengths}
+ D\ge 2H+2,\qquad D\ge b+d+2\quad\text{for every occurrence},
+ \qquad T=D+H-1.
+\end{equation}
+The smallest admissible $D$ suffices. Unspecified connectors are private
+arcs of the indicated positive integer duration. All sources are private,
+and each sink is a separate terminal vertex.
+
+\paragraph{Variable routes.}
+For each $X$ a commodity of stock $H$ enters a unit-time arc to a fork.
+Two tracks labeled $0$ and $1$ lead from it to the sink. Join the reserved
+arcs on each track in their assigned order and complete the track to duration
+$D$. The first reserved arc starts at offset two, and successive ones are
+separated by a private connector. A track without occurrences connects
+the fork directly to the sink. Unused names can be discarded.
+
+\paragraph{Clause routes.}
+For $C$ a commodity of stock $h_C$ enters a unit-time arc to a new fork.
+For each literal of offset $d$, connect the fork to its reserved tail,
+traverse the reserved arc, and connect its head to the clause sink. The
+connector durations are $b+d-1$ and $D-b-d-1$. The fallback takes a
+unit-time arc from the fork, then a connector of duration $D-2$ to the
+clause sink. All these routes have duration $D$.
+
+\paragraph{Guard routes.}
+A guard of stock $h_C$ takes its own unit-time arc to the clause fork,
+the fallback arc, and a unit-time arc from its head to the guard sink.
+Its duration is three. The table gives entry times on the shared arcs in the absence of waits.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{lll}
+\hline
+Shared arc & First user and entry time & Second user and entry time\\
+\hline
+Occurrence $(b,d)$ & Variable departing at $i+d$ & Clause departing at $i$\\
+ & $i+d+b$ & $i+b+d$\\
+Fallback & Guard departing at $i$ & Clause departing at $i$\\
+ & $i+1$ & $i+1$\\
+\hline
+\end{tabular}
+\end{center}
+
+Acyclicity follows by ordering forks before tracks and all exits last.
+A variable that leaves its track for a clause sink cannot return. A clause
+entering a track has only one exit on that track to its own sink, since
+the template uses each name at most once. All exits from the fallback
+head are terminal, and it is the only predecessor of the guard sink.
+Thus no additional route to the prescribed sink changes the description
+or the travel durations.
+
+\paragraph{Separate maxima.}
+A commodity of stock $h$ and duration $\ell$ can deliver at most
+\[
+ U(h,\ell,t)=\min\{h,\pos{t-\ell+1}\}
+\]
+by $t$, because its first arc admits only one unit per slot. For $t<D$,
+run just the guards, starting at zero. For $t\ge D$, use one fixed track
+for each variable and send each clause on its fallback, all starting at
+zero with one unit per slot until stock runs out. Start the corresponding
+guard at $h_C$. The fallback entries of the clause occupy slots $1$ through
+$h_C$, and those of the guard occupy $h_C+1$ through $2h_C$. The guard
+finishes at $2h_C+2\le D$. Both schedules are integral and achieve every
+individual bound at the specified deadline. This proves~\eqref{eq:ramp}
+independently of the clauses.
+
+\paragraph{Simultaneous equality.}
+At each deadline the individual deficits are nonnegative. Their sum must
+vanish in an earliest arrival flow. For $1\le j\le h$, delivery of $j$
+units by $\ell+j-1$ requires the full first $j$ departure slots. Inductively,
+the earlier $j-1$ departures have already arrived, so the entire unit from
+slot $j-1$ must arrive at its first possible instant. These deadlines are
+within $T$, also for the guards. The argument rules out waits after entry
+even for split units. In particular the guards now block every fallback.
+
+Define $X[r]$ as the fraction of departure $r$ on track one. A positive
+literal leaves capacity $X[i+d]$ on its reserved arc at time $i+b+d$,
+and a negative literal leaves $1-X[i+d]$. Hence the clause can send its
+unit if and only if the literal values sum to at least one. To realize any
+feasible relaxation, send the variable and guard streams as specified and
+fill the literal branches up to their residual capacities in any order
+until each clause unit is routed. Occurrences are distinct, different
+departures use different slots, and private connectors carry at most one
+unit per slot. For Boolean entries one true literal suffices, and integrality
+in the reverse direction forces each variable departure onto a single
+track. This proves both equivalences.
+\end{proof}
+
+\section{Encoding a computation in transit times and stock}\label{sec:tape}
+
+The four signed disjunctions in Section~\ref{sec:streams} rule out a direct
+reduction from arbitrary satisfiability. Instead we use clauses to
+\emph{evaluate} a circuit whose inputs are fixed. A Boolean input to
+every gate forces a Boolean output even in the relaxation.
+
+\subsection{Gates and the integral restriction}
+
+For a gate $z=x\wedge y$ use
+\[
+ (\neg x\vee\neg y\vee z),\qquad (x\vee\neg z),\qquad (y\vee\neg z).
+\]
+The relaxation gives $x+y-1\le z\le\min\{x,y\}$, with $z\ge0$.
+A copy uses the two implications expressing equality. Replacing its input
+by a negated literal gives a NOT gate, enforcing $z=1-x$. Unit clauses
+fix constants. All these operations are exact on Boolean inputs.
+
+\begin{proposition}\label{prop:int}
+Integral earliest arrival existence is $\NP$-hard with horizon six and
+unit transit times, capacities and stocks. It is $\NP$-complete on the
+family below with its construction data, where the only possible increases
+of $F$ are at times three and six.
+\end{proposition}
+
+\begin{proof}
+Start with satisfiability for clauses of width at most three. Recall the
+circuit argument underlying the Cook--Levin theorem~\cite{cook,levin}.
+A polynomial-time certificate checker can be represented by a polynomial
+array of tape cells and times. Each next symbol, including the head state
+when present, is a fixed function of three neighboring symbols, hence
+has a constant-size Boolean circuit. Initial certificate bits are free.
+Fix the other bits, freeze after halting and require the disjunction of the
+final accepting head states. The gate clauses above, with OR expressed
+through AND and NOT, give the width bound and preserve acceptance.
+
+Delete tautologies and repeated literals. For a variable appearing $r\ge2$
+times use distinct copies $X_1,\ldots,X_r$ and add
+$\neg X_j\vee X_{j+1}$ cyclically. They force equality and leave at most
+two occurrences of each sign per copy. Apply Lemma~\ref{lem:compiler}
+with $H=1$, $d=0$ and $b\le4$. We can take $D=T=6$ and subdivide private
+long arcs into unit arcs. The new internal vertices have no other incident
+arcs, and every required witness still respects unit capacities. The
+construction is polynomial. On this family a Boolean assignment or a
+schedule reaching the two known bounds is a polynomial certificate. For
+arbitrary integral networks the argument supplies hardness alone.
+\end{proof}
+
+\subsection{One fixed machine and one movable mark}
+
+We reduce from bounded deterministic acceptance. A binary string $z$
+encodes a machine, a word and a unary integer $1^m$, using unambiguous
+delimiters. It is accepted exactly when the machine accepts that word
+within $2^m$ steps. Malformed strings are rejected. A universal simulation
+taking polynomial time in $|z|+2^m$ puts the language in $\EXPTIME$.
+Conversely, for a decider with time bound $2^{p(n)}$, append to its fixed
+description and its input the unary bound $1^{p(n)}$, enlarging $p$ to an
+integer polynomial bound if needed. This gives hardness.
+
+Writing $z$ directly in the initial row of a computation would introduce
+input-dependent clauses. Instead start a \emph{fixed} deterministic machine
+at a marked origin on an otherwise blank tape with one special symbol
+$N$ cells to its right, where
+\[
+                    (N)_2=10z .
+\]
+The prefix preserves leading zeros of $z$ and ensures $N\ge2$. The
+machine finds the symbol, counts its distance in binary, removes the two
+prefix bits, and runs the bounded simulation. It then returns to the origin
+and freezes with one decision bit there. Counting by repeated scans costs
+at most quadratic time in $N$. A fixed number of tapes can be simulated on
+one tape by marking the heads on tracks and scanning the visited region
+a constant number of times per step. The quadratic overhead, including
+the initial separation of the marks, still admits a bound $B=2^{p_0(|z|)}$
+for a fixed polynomial $p_0$. Choose it large enough that $B>N+2$ and that
+the return and freeze are included.
+
+\subsection{Flattening the tape}
+
+Use $B+1$ rows, with columns numbered from zero. Put
+\[
+ W=4B+5,\qquad o=2B+2,\qquad H=(B+1)W.
+\]
+The cell in row $r$ and column $c$ has index $rW+c$. The first and last
+columns are fixed boundaries beyond the reach of the head. Encode a
+cell by a fixed number of bits recording its symbol, the origin mark and
+a possible head state. Use one stream of length $H$ for each bit.
+
+Row zero consists, in order, of a boundary, a blank range, the marked
+initial head at $o$, a blank range, the special symbol at $o+N$, a blank
+range and a boundary. All three blank ranges are nonempty. A constant
+number of unit templates therefore fixes this row. Pin cell $W$ to the
+left boundary. For every $W+1\le q\le H-1$ compute the new cell by a
+fixed local rule on the three cells
+\begin{equation}\label{eq:read}
+                   q-W-1,\qquad q-W,\qquad q-W+1 .
+\end{equation}
+At interior columns these are precisely the former left, center and right
+cells. A boundary center returns the boundary independently of its
+neighbors. At the right edge the third input is the first cell of the
+current row, already defined. At a left edge the first input is from the
+end of an earlier row. Both extraneous inputs are ignored. Pinning $W$
+avoids the only negative index.
+
+For precision, the templates implementing~\eqref{eq:read} have length
+$H-W-1$. With $i=q-(W+1)$, the four positions in their common range are
+\[
+\begin{array}{c|cccc}
+ &\text{old left}&\text{old center}&\text{old right}&\text{new cell}\\ \hline
+\text{index} & i&i+1&i+2&i+W+1
+\end{array}
+\]
+All read indices precede $q$, and the last write is $H-1$. Copy each
+shifted input bit to a fresh wire stream at position $q$ before using
+it in the circuit. The fixed transition table, completed arbitrarily
+on invalid patterns, has a fixed AND/NOT circuit. Use fresh outputs and
+duplicate a wire by copying whenever two inputs would have the same name.
+Equate the output wires with the new cell bits. No clause template repeats
+a name. A final unit clause requires the accepting bit at index $BW+o$.
+
+\begin{proof}[Proof of the hardness assertion in Theorem~\ref{thm:exact}]
+In increasing order of $q$, the inputs in~\eqref{eq:read} are already
+Boolean and correct. Induction in gate order forces the correct Boolean
+output at $q$ in every feasible fractional assignment. A rejecting run
+therefore contradicts the final unit clause. An accepting run supplies
+every relevant value, with unused auxiliary entries arbitrary.
+
+There are fixed numbers of names, gates, initial ranges and templates.
+All occurrence orders and signs are fixed as well. In~\eqref{eq:lengths}
+one may use $D=2H+2+b_{\max}$, where $b_{\max}$ is the fixed largest
+reserved offset. Every number in the construction has polynomial binary
+length and can be computed by integer arithmetic on that many bits.
+Lemma~\ref{lem:compiler} gives the claimed fixed graph and fixed pairs,
+with an integral witness for each separate target. Section~\ref{sec:expansion} gives membership.
+\end{proof}
+
+The reduction also applies if each commodity must match its own isolated
+curve, since these curves sum to $F$ on the constructed instances.
+All witnesses for separate deadlines and for accepting computations use
+waiting only at sources. Thus the hardness argument survives a prohibition
+on intermediate waiting.
+
+For a direct separation from polynomial time, read a self-delimiting
+machine code followed by arbitrary padding. Simulate the machine on this
+same $n$-bit input for $2^n$ steps, reversing its answer if it halts and
+rejecting otherwise or on malformed input. This exponential-time language
+disagrees with each polynomial-time decider on long enough paddings of its code.
+
+\paragraph{An unbounded sequence of deadlines.}
+For reachable pairs, let $u_{\min}$ denote the minimum positive capacity
+and $\tau_{\max}$ the largest transit time of a positive-capacity arc.
+A horizon of
+\[
+ T_*=\sum_{i:\,d_i\text{ reachable from }s_i}
+       \left\lceil b_i/u_{\min}\right\rceil |V|\tau_{\max}
+\]
+suffices to deliver all reachable stock. Use one simple path per pair
+and send batches of size at most $u_{\min}$ serially, finishing each
+before starting the next. The empty case has $T_*=0$. This bound has
+polynomial binary length. Exact attainment through $T_*$ is therefore
+equivalent to attainment forever. On the hard family $F(T)$ already equals
+all stock, so hardness carries over. For a volume approximation through
+$T_*$ one can ship the residual stock afterward, since the target then
+stays constant.
+
+\section{Simultaneous approximation in expanded time}\label{sec:prices}
+
+A near-optimal schedule for one deadline may reserve exactly the slots most
+valuable at a later deadline. We price a slot according to the fraction of
+its capacity already used. At the end of each deadline the current prices
+give a certificate for that prefix. The schedule can then grow without
+invalidating the earlier guarantee.
+
+\subsection{A packing estimate}
+
+An item uses one unit of each resource in a nonempty set of at most $l$
+resources per unit of mass. Resource $r$ has capacity $a_r>0$. Define
+\begin{equation}\label{eq:constants}
+ h=\lceil\log_2(2l+2)\rceil,\qquad
+ J=\min\{j\in\mathbb{N}:(1+1/h)^j\ge1+lh\},\qquad
+ C_l=\frac Jh\left(1+\frac1h\right).
+\end{equation}
+For fractional load $w\in[0,1]$, let $p(w)$ be the linear interpolation
+of the prices
+\[
+             p(i/J)=\frac{(1+1/h)^i-1}{lh}\qquad (0\le i\le J).
+\]
+Let $p_r=p(w_r)$, where $w_r$ is the used fraction of resource $r$,
+and let $P=\sum_r a_r p_r$. An item's price is the sum of its resource
+prices.
+
+\begin{lemma}\label{lem:pack}
+Start with zero load. Choose any item of price less than one and increase
+its mass until one of its resources first reaches the next grid point.
+After any sequence of such steps with total inserted mass $M$, the packing
+is feasible and $P\le C_l M$. If a family of items all have price at least
+$\gamma>0$ at this instant, any packing from that family has mass at most
+$P/\gamma$.
+\end{lemma}
+
+\begin{proof}
+Since $p(1)\ge1$, the selected item uses no full resource. Every affected
+price stays on one linear segment, whose slope at the start is at most
+$(J/h)(p_r+1/(lh))$. The capacity in $a_r p_r$ cancels the conversion from
+mass to fractional load. For an insertion of size $\Delta$ on item $I$,
+\[
+ P_{\rm new}-P
+ \le \Delta\frac Jh\left(\sum_{r\in I}p_r+\frac{|I|}{lh}\right)
+ \le \Delta C_l .
+\]
+The final claim follows by charging each packed unit its item price and
+using the capacities to bound total charges by $P$.
+\end{proof}
+
+Every step reaches at least one new grid point, so the number of steps
+is at most $J$ times the number of resources. With rational capacities,
+all amounts are integer combinations of the numbers $a_r/J$. A common
+denominator divides $J$ times the product of the capacity denominators.
+The amounts are bounded, and prices are evaluated afresh by rational
+interpolation. All bit lengths are polynomial. Finally,
+\[
+ J=\left\lceil\frac{\ln(1+lh)}{\ln(1+1/h)}\right\rceil,\qquad
+ C_l=\ln l+\ln\ln l+O(1),
+\]
+since $h=\Theta(\ln l)$ and $h\ln(1+1/h)=1+O(1/h)$.
+
+\subsection{Charging entry slots}
+
+Use a resource for each travel arc at each entry slot and one for the
+stock of each positive-stock commodity. Each timed route uses its stock
+and its travel entries. If a route revisits a physical vertex, replace
+the intervening cycle by waiting for the same duration. This only removes
+entries. Positive transit times also bound the number of travel arcs by
+$T$, so it suffices to retain routes with at most $L-1$ such arcs. Each
+item then uses at most $L$ resources.
+
+Process $t=0,\ldots,T$ in order. Until every route arriving by $t$ costs
+at least one, apply Lemma~\ref{lem:pack} with $l=L$ to a cheapest such
+route. For each commodity a shortest path computation in the expansion
+suffices. Include a travel-count coordinate bounded by $L-1$, charge
+waiting zero and include the stock price once. Increasing time gives a
+topological order for the distance recurrence.
+
+When the procedure finishes deadline $t$, all inserted mass $M_t$ arrives
+by $t$. The prices at that moment give
+\[
+                    F(t)\le P_t\le C_L M_t\le C_L A_f(t),
+\]
+where $f$ is the final flow. Later insertions preserve all earlier mass.
+The step bound and the shortest path computation prove polynomial running
+time in the expanded input.
+
+\subsection{Combining isolated commodities}\label{sub:average}
+
+Let $F_i(t)$ be the optimum when only commodity $i$ is present. Then
+$F(t)\le\sum_i F_i(t)$. If an isolated schedule for each $i$ obtains
+at least $F_i(t)/\beta$ at every $t$, scaling each schedule by $1/k$ and
+superposing them respects every capacity and gives factor $k\beta$.
+
+For completeness, $\beta=1$ is possible in the expansion. Add a common
+terminal to the single-commodity network and introduce exits from copies
+of the sink one at a time in increasing time order. Cap waiting, injection
+and exit arcs by the stock. After each addition restore maximality by
+augmenting on simple residual paths from the injection source to the
+terminal~\cite{ff56}. When there is no such path, the reachable set has
+all outgoing arcs full and incoming arcs empty, hence certifies optimality.
+A simple augmentation cannot cancel an earlier terminal exit, since its
+reverse starts at the terminal. Thus each previously optimal prefix remains
+optimal.
+
+Choosing paths of minimum hop count gives a polynomial bound per stage
+by the Edmonds--Karp argument~\cite{ek}. Within a stage residual distances
+from the source never decrease. Indeed each new reverse arc reverses a
+shortest path step and satisfies the old distance inequality, as do all
+surviving arcs. Following any new path proves the claim. Once a directed
+residual arc is saturated, its reverse must be used before the next
+saturation in that direction. At that use the original tail distance has
+increased by at least two. Finite distances are bounded by the vertex
+count, and each augmentation saturates an arc. Parallel arcs can be
+distinguished by identity and all denominators cleared together. This
+proves the expanded factor $k$ and completes the upper bound in part~1
+of Theorem~\ref{thm:approx}.
+
+\section{Two representations for binary time}\label{sec:binary}
+
+Listing all departure slots can take exponential space. We give two
+ways to describe the flow using the physical network alone. A static
+packing leads to an explicit list of repeated path rates. For a stronger
+factor, we compute the route of any requested volume label by tracing
+it back from its arrival slot. Both constructions first treat one pair
+$s,d$ with unlimited stock and truncate the schedule afterward.
+
+\subsection{A cut from vertex thresholds}\label{sub:cut}
+
+\begin{lemma}\label{lem:cut}
+For an integer $t\ge0$, suppose $a_s=0$, $a_d=t+1$ and
+$0\le a_v\le t+1$ for all $v$. Any volume delivered by $t$ is at most
+\begin{equation}\label{eq:cut}
+                 \Phi(a)=\sum_{e=vw}u_e\pos{a_w-a_v-\tau_e}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose a common uniform $\xi\in[0,1)$ and put $(v,r)$ on the source side
+when $r\ge\lfloor a_v+\xi\rfloor$. Every delivery crosses outward at least
+once. Waiting never does. For $e=vw$ the number of crossing departures
+is at most
+\[
+     \pos{\lfloor a_w+\xi\rfloor-\lfloor a_v+\xi\rfloor-\tau_e}.
+\]
+Because $\tau_e$ is integral, rounding with the same shift preserves the
+weak order of $a_w$ and $a_v+\tau_e$. The difference inside the positive
+part has a fixed weak sign, and each rounded coordinate has its original
+value in expectation. Summing expected capacities gives~\eqref{eq:cut}.
+\end{proof}
+
+\subsection{A polynomial list of repeated rates}\label{sub:compact}
+
+Use the physical arcs as resources and simple $s$--$d$ paths as items.
+Let $\ell(P)$ be transit length. Take $l=|V|$ in~\eqref{eq:constants}
+and set $\gamma=1-1/h$. We seek a single static packing $x$ that has
+enough short paths for each deadline.
+
+At each step round every current price \emph{up} to a multiple of
+$1/(hl)$. Among paths of rounded price strictly below one, select one of
+minimum transit length. Stop if none has length at most $T$. Otherwise
+add mass by the unrounded grid rule of Lemma~\ref{lem:pack}. The rounded
+prices ensure eligibility for that rule. The search stores the least
+transit length for each vertex, number of arcs up to $l-1$, and number
+of price ticks up to $hl-1$. Extend by one arc at a time, comparing
+lengths in binary. A shortest eligible walk is simple because deleting
+a cycle strictly shortens it and cannot increase its rounded price.
+
+Selected lengths are nondecreasing, since prices can only increase.
+For analysis let $p_e(j)$ be the unrounded price just after the last
+insertion of length at most $j$, using initial prices if there is no such
+insertion. At this moment every path of length at most $j$ has rounded
+price at least one. Rounding costs at most $1/h$ on a simple path. Thus
+for every integer $0\le j\le T$,
+\begin{equation}\label{eq:staticcert}
+ \sum_{e\in P}p_e(j)\ge\gamma\quad(\ell(P)\le j),\qquad
+ \sum_e u_e p_e(j)\le C_l\sum_{\ell(P)\le j} x_P .
+\end{equation}
+The algorithm never enumerates these deadlines.
+
+Send $x_P$ along $P$ without waits at every departure from $0$ through
+$T-\ell(P)$. At any entry slot a simple path contributes at most $x_P$
+to an arc, so the repetition is feasible. Its cumulative volume is
+\[
+                   R(t)=\sum_P x_P\pos{t+1-\ell(P)} .
+\]
+To compare with arbitrary waiting flows, fix $t$ and add
+$y_e=\gamma^{-1}\sum_{j=0}^t p_e(j)$ to each transit length. Every simple
+$s$--$d$ path now has length at least $t+1$, by summing the first
+inequality of~\eqref{eq:staticcert} over $\ell(P)\le j\le t$ for short
+paths. Take $a_v$ to be the new shortest distances from $s$ capped at
+$t+1$, with unreachable vertices at the cap. Then
+$a_w-a_v-\tau_e\le y_e$. By Lemma~\ref{lem:cut} every delivery volume
+through $t$ is at most
+\[
+ \sum_e u_e y_e
+ \le \frac{C_l}{\gamma}\sum_{j=0}^t\sum_{\ell(P)\le j}x_P
+ =\frac{C_l}{\gamma}R(t).
+\]
+
+With stock $b_i$, keep the first $b_i$ units in arrival order, splitting
+a tie if necessary. This gives $\min\{b_i,R(t)\}$ for all $t$ and retains
+the factor since $F_i(t)\le b_i$. Binary search on $R(t)$ finds the
+cutoff, if any. Each path needs just its rate, its departure interval and
+at most one partial last departure. The number of insertions and all bit
+lengths are polynomial in the binary input. Combining the schedules as in
+Section~\ref{sub:average} gives factor $kC_l/\gamma$, with
+$C_l/\gamma=\ln l+\ln\ln l+O(1)$.
+
+\subsection{An exact isolated schedule from static optimizers}\label{sub:oracle}
+
+The obstacle to tracing one route is that optimal static flows at different
+horizons need not use the same arcs. We will change the static optimizer
+as we trace a shipment backward. Whenever the index changes, the earlier
+vertex uses an optimizer that saturates the connecting arc. This property
+will prevent two locally consistent decisions from overloading a slot.
+
+Delete loops, arcs into $s$ and arcs out of $d$. A return to $s$ can be
+replaced by source waiting, and a route can end at its first visit to $d$.
+For $\lambda\ge0$ let
+\begin{equation}\label{eq:G}
+ G(\lambda)=\max_x\left\{\lambda R(x)-\sum_e\tau_e x_e\right\}
+ =\min_{\substack{\theta_s=0,\ \theta_d=\lambda\\0\le\theta_v\le\lambda}}
+       \Phi(\theta),
+\end{equation}
+where $x$ is a static flow satisfying $0\le x_e\le u_e$ and interior
+conservation, $R(x)$ is its value, and $\Phi$ is defined in~\eqref{eq:cut}.
+
+For equality, add to the objective the net inflow at each interior
+vertex multiplied by $\theta_v$. The coefficient on $e=vw$ becomes
+$\theta_w-\theta_v-\tau_e$. Maximizing separately over the arc intervals
+gives the upper bound $\Phi(\theta)$. By the active-normal argument of
+Section~\ref{sec:expansion}, at an optimum one can choose the equality
+multipliers so that the remaining normal is a combination of active box
+normals, giving equality. Clipping potentials to $[0,\lambda]$ cannot
+increase a positive penalty. A linear program for $\Phi$ uses one auxiliary
+variable per positive part, which can be capped at $\lambda$. In particular
+both sides of~\eqref{eq:G} are computable in polynomial bit complexity
+for rational $\lambda$. By Lemma~\ref{lem:cut}, $G(t+1)$ bounds all
+deliveries by $t$.
+
+\begin{lemma}\label{lem:potentials}
+For $0\le j\le T$, any static optimizer $x^j$ at $j+1/2$ is optimal
+throughout $[j,j+1]$, with
+\begin{equation}\label{eq:slopes}
+                    R(x^j)=G(j+1)-G(j).
+\end{equation}
+At each integer $0\le j\le T+1$ there is a coordinatewise least optimal
+potential $\theta^j$. These potentials are integral and nondecreasing in
+$j$. Choose $x^{T+1}$ optimal at $T+1$. For all these indices and $e=vw$,
+\begin{equation}\label{eq:tight}
+ x_e^j>0\ \Longrightarrow\ \theta_w^j-\theta_v^j\ge\tau_e,\qquad
+ \theta_w^j-\theta_v^j>\tau_e\ \Longrightarrow\ x_e^j=u_e .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The function $G$ is convex as a maximum of affine functions. For
+$\lambda\in[j,j+1]$, simultaneously round all coordinates of an optimal
+potential to $\lfloor\theta_v+\xi\rfloor$ as in Lemma~\ref{lem:cut}.
+The expected penalty is unchanged. The rounded sink is $j$ or $j+1$
+with probabilities $j+1-\lambda$ and $\lambda-j$. Hence the expected
+cost is at least the chord between the two endpoint optima. Convexity
+gives the reverse inequality. The affine function of any midpoint
+optimizer touches this chord internally and lies below it everywhere
+on the interval. It must coincide with it, giving~\eqref{eq:slopes}.
+
+For any two potentials $\eta,\theta$, coordinatewise minimum and maximum
+satisfy
+\[
+       \Phi(\eta\wedge\theta)+\Phi(\eta\vee\theta)
+                   \le \Phi(\eta)+\Phi(\theta).
+\]
+Only opposite orderings at the ends of an arc need consideration. For
+tail values $a\le b$, the difference
+$\pos{z-a-\tau_e}-\pos{z-b-\tau_e}$ is nondecreasing in the head value
+$z$, giving the inequality. For two optima at ordered endpoints, minimum
+and maximum are feasible at the respective endpoints and therefore both
+optimal. At a fixed endpoint, minimizing the sum of coordinates on the
+optimal face now gives a least potential. Indeed, taking a minimum with
+any vector smaller in even one coordinate would decrease the sum. Taking
+the minimum at two ordered endpoints then proves monotonicity.
+
+At an integer endpoint, common rounding preserves feasibility and expected
+optimal cost, so its result is optimal almost surely. A fractional coordinate
+of a least vector would round down with positive probability, a contradiction.
+Finally, equality in~\eqref{eq:G} implies that every arc separately maximizes
+its box contribution, proving~\eqref{eq:tight}.
+\end{proof}
+
+Fix deterministic choices of the optimizers, for example by lexicographic
+minimization on their optimal faces. At vertex $v$ and time $a\ge0$ set
+\[
+           \iota(v,a)=\max\{j\in\{0,\ldots,T+1\}:\theta^j_v\le a\}.
+\]
+This set contains zero. Monotonicity permits binary search, and
+$\iota(d,t)=t$ for $0\le t\le T$.
+
+\begin{proposition}\label{prop:backward}
+There is one isolated schedule delivering exactly $G(t+1)$ by every
+$t\le T$. For each rational $y\in[0,G(T+1))$ one can compute the timed
+route of label $y$ in time polynomial in the binary instance and label
+lengths.
+\end{proposition}
+
+\begin{proof}
+Prescribe a delivery of $G(t+1)-G(t)$ at the sink at time $t$. Work
+backward in time. At $(w,a)$ with $w\ne s$ and $q=\iota(w,a)$, divide the
+requested amount among arcs entering $w$ in proportion to $x^q_e$.
+For a used arc $e=vw$,~\eqref{eq:tight} gives
+\[
+           a-\tau_e\ge\theta^q_v\ge0,\qquad
+           p=\iota(v,a-\tau_e)\ge q .
+\]
+If $p>q$ then $\theta_w^p>a$ by maximality of $q$, whereas
+$\theta_v^p\le a-\tau_e$. Consequently
+\begin{equation}\label{eq:sat}
+                  x_e^p=u_e\ge x_e^q .
+\end{equation}
+For $p=q$ the comparison $x_e^p\ge x_e^q$ is automatic.
+
+By decreasing induction on time, the request sent backward on each incoming
+arc of a copy of index $q$ is at most $x_e^q$. The sink case follows
+from~\eqref{eq:slopes}. At an interior copy of index $p$, each outgoing
+arc has a unique later head time for this departure slot. That head
+requests at most $x_e^p$ by the induction hypothesis and~\eqref{eq:sat}.
+Summing over outgoing arcs and using conservation of $x^p$ bounds the
+total request by the static inflow. Thus a positive request has a positive
+denominator in the proportional split, and each incoming request respects
+its asserted bound. Entry capacities hold. Time strictly decreases, so
+every positive request reaches the source. Since $G(0)=0$, summing the
+prescribed deliveries realizes the cut bound at every deadline.
+
+A backward route cannot revisit a physical vertex. Its indices never
+decrease, yet revisiting the same vertex at a strictly earlier time cannot
+increase its index. A revisit would force one constant index on a cycle.
+This contradicts the strict potential increase on each forward arc of
+positive static flow in~\eqref{eq:tight}. Hence at most $|V|-1$ arcs
+are used.
+
+To recover a route, binary search for the first $t$ with $G(t+1)>y$.
+Begin with relative position
+\[
+                   \frac{y-G(t)}{G(t+1)-G(t)}\in[0,1).
+\]
+At each split partition $[0,1)$ in fixed arc order by the positive
+incoming proportions. For a position $z$ in $[a,b)$ follow its arc and
+replace $z$ by $(z-a)/(b-a)$. Interval length represents volume, so this
+rescaling implements the prescribed proportions on every suffix already
+traced. These half-open intervals define a finite partition for each
+instance, including at ties. Only the chosen branch is computed. Each
+affine map has polynomial-bit rational coefficients, and applying it
+increases the length of a rational representation by at most an additive
+polynomial number of bits. The route length bound and the two binary
+searches prove the time claim.
+\end{proof}
+
+Keep only labels below $b_i$ for finite stock, realizing
+$\min\{b_i,G(t+1)\}$ at each deadline. Concatenate the $k$ isolated
+intervals after dividing each length by $k$. Given a label, find its
+interval and multiply its local coordinate by $k$ before querying the
+isolated schedule. This realizes precisely the averaging in
+Section~\ref{sub:average}. Together with Section~\ref{sub:compact} it
+proves part~3 of Theorem~\ref{thm:approx}. For comparison, a direct sum
+for the average arrival time involves all the delivery increments in~\eqref{eq:slopes}.
+
+\section{A chain giving the lower bounds}\label{sec:chain}
+
+A long route can consume the slots needed by many shorter routes. To
+repeat this conflict at several scales, we partition the same chain into
+blocks of different sizes. Timing the entrances and exits makes the shared
+slots coincide even for blocks far apart on the chain.
+
+\subsection{The network and its prefix maxima}
+
+Take $m$ chain arcs numbered $a=0,\ldots,m-1$, each of duration one,
+and connect consecutive arcs by one further unit-time arc. Call $2a+1$
+the reference entry time of chain arc $a$. Set $D=2m+1$. For every level
+$i=0,\ldots,k-1$ choose $1\le n_i\le m$ and partition the chain into
+$n_i$ nonempty consecutive blocks with sizes differing by at most one.
+Level $i$ has a private source and sink and stock $n_i$. For each block
+$[a,b]$ give it an entrance from its source to the tail of arc $a$ of
+duration $2a+1$ and an exit from the head of arc $b$ to its sink of
+duration $D+i-(2b+2)$. All durations are positive and all capacities are
+one. Put $T=D+k-1$.
+
+A route starting at a block must traverse the entire block before it
+can exit to its own sink. Continuing to a later eligible exit leaves its
+transit length equal to $D+i$. Thus a delivery at $D+i+r$ uses each
+arc of its first block at the reference time plus a shift in $[0,r]$.
+The shifts may differ along the block because of waiting.
+For $0\le j<k$,
+\begin{equation}\label{eq:chain}
+                          F(D+j)=\sum_{i=0}^j n_i .
+\end{equation}
+The minimum lengths give the upper bound. For the reverse, send one unit
+per block of every $i\le j$ at departure $j-i$. Blocks of the same level
+are disjoint, and levels have distinct shifts on chain arcs and connectors
+alike. This is an integral witness.
+
+\begin{example}[Two successive deadlines]\label{ex:two}
+Take $m=2$ and $(n_0,n_1)=(1,2)$. The targets at times five and six are
+one and three. If $x$ reaches the first deadline, it uses $x$ of the
+capacity on both chain arcs at their reference times. At most $2(1-x)$
+of the second level can arrive by six. The common fraction is at most
+\[
+           \min\left\{x,\frac{1+2(1-x)}{3}\right\}\le\frac35.
+\]
+Equality holds by sending $3/5$ of the long route immediately, the remaining
+$2/5$ one slot later, and $2/5$ on each short route immediately.
+\end{example}
+
+\subsection{Charging a delayed entry at its actual time}
+
+Take $b>1$, an integer $g\ge2$, and set
+\[
+        n_i=\lfloor gb^i\rfloor,\qquad m=\lceil g^2 b^{k-1}\rceil .
+\]
+The first block of any route at level $i$ has length at least
+\[
+      \left\lfloor\frac{m}{n_i}\right\rfloor
+      \ge \left(1-\frac1g\right)\frac{m}{gb^i},
+\]
+because $m/(gb^i)\ge g$. Let $x_{ir}$ be the volume arriving at
+$D+i+r$ from level $i$ through the horizon, with $r\ge0$. Give every
+chain arc at shift $v\ge0$ weight $b^{-v}$. All its available slots
+together have weight at most $1/(1-1/b)$. Every unit counted by $x_{ir}$
+uses at least $b^{-r}$ per arc of its first block, even if it waits
+internally. Summing over all chain arcs gives
+\[
+ \left(1-\frac1g\right)\frac{m}{g}
+       \sum_{i,r} x_{ir} b^{-i-r}\le \frac{m}{1-1/b}.
+\]
+A delivery contributes to every later prefix. A second geometric sum
+therefore yields
+\begin{equation}\label{eq:shift}
+ \sum_{j=0}^{k-1} b^{-j}A_f(D+j)
+ \le\frac{\sum_{i,r}x_{ir}b^{-i-r}}{1-1/b}
+ \le\frac{g}{(1-1/g)(1-1/b)^2}.
+\end{equation}
+On the other hand, $n_i\ge (g-1)b^i$ and~\eqref{eq:chain} give
+\begin{align*}
+ \sum_{j=0}^{k-1} b^{-j}F(D+j)
+ &\ge (g-1)\sum_{v=0}^{k-1}(k-v)b^{-v}\\
+ &\ge \frac{g-1}{1-1/b}\left(k-\frac{1}{b-1}\right).
+\end{align*}
+The second inequality extends the sum by nonpositive terms and evaluates
+the resulting series. Comparison with~\eqref{eq:shift} forces every
+simultaneous factor to satisfy
+\begin{equation}\label{eq:factor}
+       \alpha\ge
+       (1-1/g)^2(1-1/b)\left(k-\frac{1}{b-1}\right).
+\end{equation}
+
+\paragraph{A fixed number of pairs.}
+For integer $b\ge2$ instead take $m=b^{k-1}$ and $n_i=b^i$. Each first
+block has length exactly $m/b^i$. The numerators $g/(1-1/g)$
+in~\eqref{eq:shift} and $g-1$ in the target bound are both replaced by
+one. Hence $\alpha\ge (1-1/b)(k-1/(b-1))$, tending to $k$ as $b$ grows.
+The averaging bound proves equality of the supremum.
+
+\paragraph{A growing number of pairs.}
+In~\eqref{eq:factor} use $b=1+1/q$, $g=q$ and $k=q^2+1$, where integers
+$q$ tend to infinity. The lower bound is $(1-o(1))q$, while
+$\ln m=q+O(\ln q)$. The construction has $2m+2k$ vertices and $T=2m+k$,
+so $\ln L=(1+o(1))q$. This proves part~2 of Theorem~\ref{thm:approx}.
+
+\paragraph{Integral schedules.}
+Take $k=2$, $n_0=1$ and $n_1=m$. Any finite factor forces the first
+unit to arrive by $D$. It uses the entire chain at shift zero, preventing
+any second-level unit from arriving by $D+1$. The best factor is exactly
+$m+1$, attained by sending the first unit alone. If completion is required,
+one more slot suffices by sending the second level at shift one. This
+concludes the proof of Theorem~\ref{thm:approx}.
+
+\section{Further questions}\label{sec:questions}
+
+The logarithmic bounds agree in their leading term. The estimates here
+leave a lower-order gap. Another question is whether a flow with a
+logarithmic volume factor independent of $k$ can be specified in polynomial
+time in the binary input. For this question one must specify the requested
+access to the flow. For example, the backward procedure of
+Proposition~\ref{prop:backward} chooses one incoming arc at each step.
+Computing the total volume at a given arc and slot could require combining
+many branches. It would be useful to identify which aggregate queries can
+be supported with comparable running time.
+
+\appendix
+
+\section{Rational feasibility and witness recovery}\label{app:lp}
+
+This appendix gives the bit-complexity details of the ellipsoid method
+for rational linear programming~\cite{khachiyan}. The distinction between
+the input length and the expanded size is important here. The formulations
+in Section~\ref{sec:expansion} are polynomial in the expansion, whereas
+the programs in~\eqref{eq:G} use only the physical network and a binary
+parameter.
+
+Clear denominators in each row. Consider $m\ge1$ inequalities in $n\ge2$
+variables, padding a dummy variable if necessary. Let $U\ge1$ bound the
+absolute values of all integer coefficients and right sides.
+
+\paragraph{A box and a feasibility gap.}
+If the system is feasible, it has a solution of infinity norm at most
+$R=2m!U^m+1$. Indeed, split signed variables into nonnegative parts and add
+slacks. The right side belongs to the cone of the resulting columns.
+As in Section~\ref{sec:expansion} use an independent subfamily. Restricting
+to independent rows gives an invertible square system of order at most
+$m$. By the determinant expansion and Cramer's rule the numerators are
+bounded by $m!U^m$ and the absolute denominator is at least one. The empty
+subfamily gives the zero solution.
+
+Adjoin the box of radius $R$ to the inequalities. On the larger box of
+radius $2R$ minimize a variable $z$ bounding every violation of the
+augmented system, with $0\le z\le U+1$. The point $(0,U)$ is feasible.
+An optimum has $n+1$ independent active rows after a suitable choice among
+minimizers. Otherwise move in a nonzero direction annihilating the active
+normals. Small motions in either direction are feasible, so the objective
+is constant there. Move to a new tight constraint, possible by boundedness,
+and repeat until full rank. A positive optimum is at least $1/D_0$ for
+\[
+                 D_0=(n+1)!\,U^{n+1}.
+\]
+Only the coefficient matrix enters the determinant denominator, so the
+large box right sides do not change $D_0$.
+
+Relax every augmented right side by $\epsilon=1/(2D_0)$. The resulting
+set is inside the box of radius $2R$ and hence inside the Euclidean ball
+of radius $S=2nR$ about zero. It is empty in the infeasible case. In
+the feasible case it contains a Euclidean ball of radius $r=\epsilon/(nU)$
+centered at a boxed solution, by the bound on the row norms.
+
+\paragraph{Central cuts.}
+Represent a containing ellipsoid by a center $c$ and positive definite
+shape $Q$ with $(x-c)^\top Q^{-1}(x-c)\le1$, starting with $c=0$ and
+$Q=S^2 I$. A center satisfying the relaxed system certifies feasibility
+by the gap. A violated constant row certifies infeasibility. Otherwise
+a violated row of normal $a$ restricts the set to $a^\top(x-c)\le0$.
+For $v=Qa/\sqrt{a^\top Qa}$ the exact update is
+\[
+ c_*=c-\frac{v}{n+1},\qquad
+ Q_*=\frac{n^2}{n^2-1}\left(Q-\frac{2vv^\top}{n+1}\right).
+\]
+In unit ball coordinates with first axis along the transformed normal,
+the new center has first coordinate $-1/(n+1)$ and radii $n/(n+1)$
+along that axis and $n/\sqrt{n^2-1}$ on the others. For a first coordinate
+$t\in[-1,0]$, insert $1-t^2$ as an upper bound on the remaining squared
+norm. The new squared norm is at most
+$1+2(n+1)t(t+1)/n^2\le1$. The log volume ratio is bounded by
+\[
+  -\frac{1}{n+1}+\frac{n-1}{2(n^2-1)}
+                       =-\frac{1}{2(n+1)}
+\]
+using $\ln(1+x)\le x$ on the first radius and the squares of the others.
+The radii also give $(4/9)Q\preceq Q_*\preceq(4/3)Q$ in quadratic-form
+order.
+
+\paragraph{Finite precision.}
+Choose
+\[
+ N=4n(n+1)(1+\lceil\log_2(S/r)\rceil),\qquad
+ \delta=\frac{1}{16n(n+1)} .
+\]
+Use the largest reciprocal power of two $\eta\le\delta\,4^{-N}/(4n)$.
+Round $c_*$ coordinatewise and $Q_*$ symmetrically entrywise to this
+mesh with errors at most $\eta$. Add $n\eta I$ to the rounded matrix to
+obtain $\widehat Q$, and store $(1+\delta)^2\widehat Q$ as the new shape
+at the rounded center. The absolute quadratic-form error from rounding
+is at most $n\eta$ times squared Euclidean norm. For the first $N$ cuts,
+$\lambda_{\min}(Q_*)\ge 4^{-N}$ by induction from the lower shape bound.
+Thus
+\[
+ Q_*\preceq\widehat Q\preceq Q_*+2n\eta I\preceq(1+\delta)Q_* .
+\]
+The center error in the $\widehat Q^{-1}$ norm is at most
+$\sqrt n\eta\,2^N\le\delta$. Containment follows by the triangle inequality.
+The extra log volume is at most $3n\delta/2$, leaving a log decrease of at
+least $1/(4(n+1))$ per cut. After $N$ failed tests the volume is smaller
+than that of the radius-$r$ ball, proving infeasibility.
+
+The largest eigenvalue grows by at most a factor of four per step, so
+the center, bounded by a sum of radii and rounding errors, needs polynomially
+many integer bits. Stored denominators divide the mesh denominator times
+the denominator of $(1+\delta)^2$. The unrounded shape is rational since
+$vv^\top$ is rational. For the center, comparisons involving a rational
+divided by a positive square root can be made by checking signs and
+squaring, so binary search suffices for mesh rounding. Both iteration
+count and precision are polynomial.
+
+\paragraph{Exact witnesses.}
+Return to the unrelaxed system with its original bounding box. Try
+imposing equality on every inequality in turn, \emph{including all box
+facets}, retaining each equality whenever feasibility persists. A rejected
+equality stays infeasible after further restrictions. If the retained
+normals failed to span the space, a motion annihilating them within the
+bounded face would reach an additional independent equality, a contradiction.
+Solve the retained independent rows by rational elimination. Intermediate
+entries are ratios of minors, as seen by expanding a determinant bordering
+the pivot block. Their bit sizes are polynomial. To optimize over a compact
+polytope, apply witness recovery to primal feasibility and its dual
+optimality certificate as in~\eqref{eq:cert}. This also permits consistent
+tie breaking in the route algorithm.
+
+\section{Mandatory dispatch with two mobile units}\label{app:dispatch}
+
+We now change both the feasible decisions and the benchmark. All calls
+must be served, and the cost is the sum of the delays until service begins.
+We compare one online policy with an offline schedule that knows the
+entire sequence. This problem is independent of the flow reductions.
+
+\subsection{Model and guarantee}
+
+For $n\ge1$, call $i$ has release $r_i\ge0$, site $x_i$ in a metric space
+with distance $d$, and positive service duration $s_i$, all known at
+release. Fix a tie order. Two units begin at specified sites, move at unit
+speed, and serve nonpreemptively at the call sites. A unit may wait and
+may travel to its next assigned call once the call has been released.
+Empty repositioning is excluded unless explicitly allowed.
+
+A delay is the start of service minus the release time, including travel.
+Write $H$ for the minimum total delay in hindsight, allowing waiting,
+deferred assignment and reordering. On random data we compare expected
+total delay with $\E H$ without an additive allowance. A pointwise bound
+when $H=0$ requires zero cost.
+
+\begin{theorem}\label{thm:dispatch}
+Let $K=\max_i s_i/\min_i s_i$. A deterministic policy that assigns on
+release and serves each unit's queue in order has total delay at most
+$192n(6+K)H$. It needs neither a distribution nor a bound on $K$.
+A randomized policy has expected delay at most $16n(6+K)H$ on every
+fixed sequence.
+
+With equal durations and a known distribution of independent call data,
+the ratio of expectations can be at least $m/12$ for $n=2m+2$ even for
+randomized policies. For three calls with $K\ge2$ it can be at least
+$(K-1)/2$. Thus the dependence on $n$ for bounded $K$ has sharp order,
+and unrestricted durations preclude a bound in $n$ alone.
+\end{theorem}
+
+\subsection{From queues to assignment charges}
+
+For a unit last assigned call $i$, keep the virtual state
+$(x_i,\pos{r_i+s_i-t})$ at time $t$. An initial unit has remaining time
+zero. Assignment of $(t,x,s)$ to state $(y,u)$ costs $d(y,x)+u$ and
+replaces that state by $(x,s)$. Let $C$ be total charge. These states
+are used only for assigning calls. In the actual queue a unit starts
+travel to its next call immediately when free and the call is available,
+then starts service immediately on arrival. If $h_i$ was the preceding
+delay on this unit, the next delay is
+\[
+ d(x_i,x)+\pos{r_i+h_i+s_i-t}\le h_i+d(x_i,x)+u.
+\]
+The first delay is the initial travel distance. Each actual delay is
+therefore bounded by the cumulative charges on its unit, giving total
+delay at most $nC$.
+
+\begin{lemma}\label{lem:sort}
+Some release-order assignment has $C\le(6+K)H$.
+\end{lemma}
+
+\begin{proof}
+Keep each offline unit's calls and sort them by release. On one unit
+let $b_j,y_j$ be its original starts and sites in execution order. Write
+$t_j,z_j,\beta_j$ for the releases, sites and original starts in the
+sorted order. By $b_j$ at least $j$ calls have been released, so $t_j\le b_j$.
+If $H_0$ is this unit's delay, the speed bound on its trajectory gives
+\[
+ \sum_j d(y_j,z_j)\le\sum_j |b_j-\beta_j|
+ \le\sum_j (b_j-t_j)+\sum_j(\beta_j-t_j)=2H_0.
+\]
+The original travel, including the initial leg, costs at most $H_0$,
+since travel toward each destination starts after its release or at
+release. Replacing the sequence $y_j$ by $z_j$ adds at most twice the
+displayed displacement. The sorted travel charge is at most $5H_0$.
+
+For consecutive sorted calls $i,j$, if $i$ ran first, the remaining-time
+charge $\pos{r_i+s_i-r_j}$ is at most the original delay of $j$. If $j$
+ran first, the delay of $i$ was at least $s_j$, so its multiple by $K$
+covers this charge. Each call occurs at most once in each role. Thus the
+remaining-time charge is at most $(1+K)H_0$. Sum over units.
+\end{proof}
+
+\subsection{A randomized assignment}
+
+Compare with any fixed release-order assignment. Immediately before a
+call, both configurations share the most recently assigned state $(z,A)$.
+Initially designate the same starting unit in each configuration. Let
+$(y,u)$ and $(w,v)$ be the policy's spare state and the comparison spare
+state, respectively. For a request at $x$ put
+\[
+          a=d(z,x)+A,\qquad f=d(y,x)+u,\qquad g=d(w,x)+v .
+\]
+If $f\le a$ use the spare, including when both charges vanish. Otherwise
+use the spare with probability $a/(a+f)$ and the common state with
+probability $f/(a+f)$. This branch uses inverse-charge probabilities,
+as in the harmonic two-server rule for travel costs~\cite{cs}. The rule
+here also accounts for unfinished service.
+
+Define
+\[
+ M=d(y,w)+|u-v|,\qquad D=d(y,z),\qquad D^*=d(w,z),\qquad
+ P=4M+2D-2D^* .
+\]
+Initially $P=0$. It is nonnegative by the triangle inequality, and cannot
+increase between releases since truncating both remaining times is
+nonexpansive. For the update at a release let $c,c^*$ be the charges.
+We claim, conditionally on the current states,
+\begin{equation}\label{eq:random}
+                       \E[c+\Delta P]\le16c^* .
+\end{equation}
+We have $|\Delta D|\le c$, $|\Delta D^*|\le c^*$ and
+$B=D+|u-A|\le a+f$.
+
+If the comparator uses the common state, $c^*=a$. The spare distance
+$M$ increases by at most $B$ on a spare move and is unchanged otherwise.
+The expected increase is at most $2a$ in either branch, and $\E c\le2a$.
+The four terms in~\eqref{eq:random} are therefore bounded in sum by
+$2a+8a+4a+2a=16a$.
+
+If the comparator uses its spare, $c^*=g$ and $M\ge f-g$. When $f\le a$
+the new spares coincide, giving
+\[
+              c+\Delta P\le f-4(f-g)+2f+2g\le6g .
+\]
+For $f>a$, the two possible pairs of new values of $(M,D)$ are
+$(B,f-u)$ on a common move and $(0,a-A)$ on a spare move. Substituting
+their probabilities yields
+\begin{align*}
+ (a+f)\E[2\Delta M+\Delta D-2g]
+ &\le (f-a)D+2f|u-A|+a^2-2af-f^2-fu-aA\\
+ &\le -2af+2f|u-A|-fA-(2f-a)u\\
+ &\le -af .
+\end{align*}
+The second line uses $D\le a+f-A-u$ with positive coefficient. In the
+last line the terms after $-2af$ equal $fA-(4f-a)u\le af$ when $A\ge u$,
+and $au-3fA\le af$ when $u\ge A$. Since $\E c=2af/(a+f)$ and
+$-\Delta D^*\le g$, doubling the last estimate gives
+$\E[c+\Delta P]\le6g$. This proves~\eqref{eq:random}. Telescoping against
+the assignment of Lemma~\ref{lem:sort} and applying the queue bound proves
+the randomized assertion.
+
+\subsection{A deterministic implementation}
+
+Simulate the full marginal distribution of the randomized rule independently
+of the actual choices. Every state shares the latest assignment. If the
+simulated probability $p$ of a spare move exceeds $3/4$, take the
+deterministic spare. Otherwise take the common state.
+
+Let $F$ be the deterministic spare charge, $C_0$ the simulated expected
+charge at this step, and $Z$ the expected distance between deterministic
+and simulated spares, using $d$ plus absolute difference of remaining
+times. It starts at zero and cannot increase between releases. If $p\le3/4$
+then $a\le4C_0$ and, with $S$ the event of a simulated spare move,
+\[
+          \Delta Z\le pa+\E[f\mathbf{1}_{S}]\le4C_0 ,
+\]
+since $C_0=(1-p)a+\E[f\mathbf{1}_{S}]$. If $p>3/4$, a simulated spare
+move makes the spares coincide and decreases the distance by at least
+$F-f$. On a simulated common move the increase is at most $F+a$. Hence
+\[
+                  \Delta Z\le(1-2p)F+C_0 .
+\]
+In the latter case $F+2\Delta Z\le (3-4p)F+2C_0\le2C_0$. In both cases
+the deterministic charge plus $2\Delta Z$ is at most $12C_0$. Summing
+gives the factor $12\cdot16=192$ in Theorem~\ref{thm:dispatch}.
+
+Each simulated spare is an initial state or a past call, so the support
+is linear. For rational input distances and times, multiply the common
+probability denominator by the product of the transition denominators
+at each step. Each transition uses only the input data of a constant
+number of calls, so the resulting bit length is polynomial.
+
+\subsection{One random location at full utilization}
+
+Put the units at $-1$ and $1$ on the line. Every call takes four time
+units. At time zero a call arrives at zero. At time one the next call
+arrives at a uniformly random endpoint. For $1\le j\le m$, release two
+more calls at zero at $4j+1$ and $4j+2$, except that the first pair is
+released together at time five. Only the endpoint is random. The
+clairvoyant schedule sends the opposite unit to zero and keeps the chosen
+unit at its endpoint. Both start at time one. The first pair starts at
+five and six, and all subsequent calls start on release. Thus $1\le H\le2$,
+even if both policies may reposition at unit speed.
+
+Fix the online random tape and consider the two positions at time one,
+just before the endpoint is revealed. Put $c=1/3$. For a given $j$, suppose the number of starts meets both thresholds below.
+\[
+\begin{array}{c|cc}
+\text{time} & 4j+1+c & 4j+2+c\\ \hline
+\text{minimum number of starts} & 2j+1 & 2j+2
+\end{array}
+\]
+Neither unit can begin before one, so each starts at most $j+1$ calls
+by the second test. Both must have started by $2+c$, and hence their first
+calls were the initial two. The endpoint unit needs at least one additional
+unit of travel to serve at zero. It must therefore start by $1+c$,
+and cannot start its $(j+1)$st call before $4j+2$. The first test now forces
+the other unit to start at zero by $1+c$ as well.
+
+At time one this requires one unit within $c$ of zero and the other within
+$c$ of the chosen endpoint. The three closed neighborhoods are disjoint.
+For at least one endpoint this same necessary condition fails for every
+$j$. On that outcome at least one test per pair fails. On the interval
+of length $c$ starting at the failed test's nominal time $4j+1$ or $4j+2$,
+some released call remains unstarted. The intervals for different $j$
+are disjoint. Integrating the number of unstarted released calls gives
+expected delay at least $mc/2=m/6$, and hence ratio at least $m/12$.
+An extra sufficiently late call at zero covers odd sizes. Additional units
+in a larger fixed fleet can start beyond reach of all sites until after
+the last test. The lower bound requires neither immediate assignment nor
+a particular service order.
+
+\subsection{Heterogeneous durations and advance positioning}
+
+At one site with both units present, release two calls of duration $K\ge2$
+at time zero. A unit-duration call arrives at time one with probability
+$1/K$ and at $K+2$ otherwise. On the early branch the offline schedule
+can postpone one long call until time two, giving expected delay at most
+$2/K$. For each random tape, either some long call has not started strictly
+before one, incurring delay at least one, or both have started and the
+early short call waits at least $K-1$. The expected online cost is at least
+$(K-1)/K$. This proves the remaining bound of Theorem~\ref{thm:dispatch}.
+One long call per unit gives the same example for any fleet size of at
+least two.
+
+Finally, if advance positioning is allowed, start both units at zero and
+reveal one call at time one, uniformly on $\{-1-\epsilon,0,1+\epsilon\}$
+for $0<\epsilon<1$. The clairvoyant expected delay is $2\epsilon/3$.
+For any two positions at time one, two of the three sites have the same
+nearest unit under fixed tie breaking. Their distances to it sum to at
+least $1+\epsilon$. Thus the ratio is at least
+$(1+\epsilon)/(2\epsilon)$. This explains the restriction on empty travel
+in the upper bound. For the base model, the bounds leave a gap between
+orders $\max\{n,K\}$ and $nK$ when both parameters grow. The lower
+examples can be padded with late calls, giving the prescribed duration
+ratio on the equal-time example by choosing the duration of a last,
+isolated call.
+
+\section{Finite verification}\label{app:checks}
+
+The companion program uses exact rational arithmetic. For
+Lemma~\ref{lem:compiler} it checks the separate witnesses and tests integral
+and half-unit assignments at 370 forced departure groups. In six further
+tests it solves unrestricted fractional programs over all 2,377 timed
+paths, including waits. These cover conflicting unit clauses, the four signed
+disjunctions and both targets of a shifted recurrence. Three flattened
+arrays with a fixed local rule and graph incidence yield 3,048 deliveries
+checked for collisions.
+
+For the chains the program enumerates cumulative waits and all eligible
+exits. Rational pivots give primal and dual certificates with equal
+objectives for the separate and simultaneous programs. The final column
+gives the fraction $1/\alpha$.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{crrc}
+\hline
+Level stocks & $m$ & Timed paths & Optimal fraction\\
+\hline
+$(1,2)$   & 2 &   9 & $3/5$\\
+$(1,3)$   & 3 &  14 & $4/7$\\
+$(1,4)$   & 4 &  20 & $5/9$\\
+$(1,2,4)$ & 4 &  87 & $21/41$\\
+$(1,2,5)$ & 5 & 119 & $1/2$\\
+\hline
+\end{tabular}
+\end{center}
+The two price procedures are tested against exact optima at 60 deadlines
+on single-pair acyclic graphs. On four-vertex graphs with a cycle, static
+enumeration tests backward routing on 367 routes with 399 strict index
+increases. The dispatch tests cover 82,944 potential comparisons on a
+semimetric grid, 19,248 order and split comparisons on 100 line instances,
+and 98 pairs of reveal positions.
+
+The proofs establish the general results. The finite checks do not implement
+the universal machine, the ellipsoid method or a general route oracle.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+
+\bibitem{bs}
+N.~Baumann and M.~Skutella.
+\href{https://doi.org/10.1287/moor.1090.0382}{Earliest arrival flows with multiple sources}.
+\emph{Mathematics of Operations Research} \textbf{34}(2), 499--512 (2009).
+
+\bibitem{cs}
+M.~Chrobak and J.~Sgall.
+\href{https://doi.org/10.1016/S0020-0190(00)00070-3}{A simple analysis of the harmonic algorithm for two servers}.
+\emph{Information Processing Letters} \textbf{75}(1--2), 75--77 (2000).
+
+\bibitem{cook}
+S.~A.~Cook.
+\href{https://doi.org/10.1145/800157.805047}{The complexity of theorem-proving procedures}.
+In \emph{Proceedings of the Third Annual ACM Symposium on Theory of Computing},
+151--158 (1971).
+
+\bibitem{ds}
+Y.~Disser and M.~Skutella.
+\href{https://doi.org/10.1145/3280847}{The simplex algorithm is NP-mighty}.
+\emph{ACM Transactions on Algorithms} \textbf{15}(1), Article 5, 1--19 (2019).
+Preliminary publication in
+\href{https://doi.org/10.1137/1.9781611973730.59}{\emph{Proceedings of the
+Twenty-Sixth Annual ACM-SIAM Symposium on Discrete Algorithms}},
+858--872 (2015).
+
+\bibitem{ek}
+J.~Edmonds and R.~M.~Karp.
+\href{https://doi.org/10.1145/321694.321699}{Theoretical improvements in algorithmic efficiency for network flow problems}.
+\emph{Journal of the ACM} \textbf{19}(2), 248--264 (1972).
+
+\bibitem{fleischer}
+L.~K.~Fleischer.
+\href{https://doi.org/10.1002/net.1030}{Universally maximum flow with piecewise-constant capacities}.
+\emph{Networks} \textbf{38}(3), 115--125 (2001).
+
+\bibitem{fs}
+L.~Fleischer and M.~Skutella.
+\href{https://doi.org/10.1137/S0097539703427215}{Quickest flows over time}.
+\emph{SIAM Journal on Computing} \textbf{36}(6), 1600--1630 (2007).
+
+\bibitem{ff56}
+L.~R.~Ford, Jr., and D.~R.~Fulkerson.
+\href{https://doi.org/10.4153/CJM-1956-045-5}{Maximal flow through a network}.
+\emph{Canadian Journal of Mathematics} \textbf{8}, 399--404 (1956).
+
+\bibitem{ff58}
+L.~R.~Ford, Jr., and D.~R.~Fulkerson.
+\href{https://doi.org/10.1287/opre.6.3.419}{Constructing maximal dynamic flows from static flows}.
+\emph{Operations Research} \textbf{6}(3), 419--433 (1958).
+
+\bibitem{gale}
+D.~Gale.
+\href{https://doi.org/10.1307/mmj/1028998140}{Transient flows in networks}.
+\emph{Michigan Mathematical Journal} \textbf{6}(1), 59--63 (1959).
+
+\bibitem{gkss}
+M.~Gro{\ss}, J.-P.~W.~Kappmeier, D.~R.~Schmidt and M.~Schmidt.
+\href{https://doi.org/10.1007/978-3-642-33090-2_48}{Approximating earliest arrival flows in arbitrary networks}.
+In \emph{Algorithms -- ESA 2012}, Lecture Notes in Computer Science
+\textbf{7501}, 551--562. Springer (2012).
+
+\bibitem{gs}
+M.~Gro{\ss} and M.~Skutella.
+\href{https://doi.org/10.1007/978-3-642-33090-2_47}{Maximum multicommodity flows over time without intermediate storage}.
+In \emph{Algorithms -- ESA 2012}, Lecture Notes in Computer Science
+\textbf{7501}, 539--550. Springer (2012).
+
+\bibitem{hhs}
+A.~Hall, S.~Hippler and M.~Skutella.
+\href{https://doi.org/10.1016/j.tcs.2007.02.046}{Multicommodity flows over time: Efficient algorithms and complexity}.
+\emph{Theoretical Computer Science} \textbf{379}(3), 387--404 (2007).
+
+\bibitem{ht}
+B.~Hoppe and \'E.~Tardos.
+\href{https://hdl.handle.net/1813/8999}{Polynomial time algorithms for some evacuation problems}.
+In \emph{Proceedings of the Fifth Annual ACM-SIAM Symposium on Discrete Algorithms},
+433--441 (1994).
+
+\bibitem{khachiyan}
+L.~G.~Khachiyan.
+\href{https://www.mathnet.ru/eng/dan42319}{A polynomial algorithm in linear programming}.
+\emph{Soviet Mathematics Doklady} \textbf{20}(1), 191--194 (1979).
+
+\bibitem{levin}
+L.~A.~Levin.
+\href{https://www.mathnet.ru/eng/ppi914}{Universal sequential search problems}.
+\emph{Problems of Information Transmission} \textbf{9}(3), 265--266 (1973).
+
+\bibitem{minieka}
+E.~Minieka.
+\href{https://doi.org/10.1287/opre.21.2.517}{Maximal, lexicographic, and dynamic network flows}.
+\emph{Operations Research} \textbf{21}(2), 517--527 (1973).
+
+\bibitem{ss}
+M.~Schmidt and M.~Skutella.
+\href{https://doi.org/10.1016/j.dam.2011.09.023}{Earliest arrival flows in networks with multiple sinks}.
+\emph{Discrete Applied Mathematics} \textbf{164}, 320--327 (2014).
+
+\bibitem{wilkinson}
+W.~L.~Wilkinson.
+\href{https://doi.org/10.1287/opre.19.7.1602}{An algorithm for universal maximal dynamic flows in a network}.
+\emph{Operations Research} \textbf{19}(7), 1602--1612 (1971).
+
+\end{thebibliography}
+\endgroup
+\end{document}

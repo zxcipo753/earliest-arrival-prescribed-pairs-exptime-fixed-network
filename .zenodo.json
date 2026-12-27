@@ -1,0 +1,27 @@
+{
+  "title": "Earliest Arrival for Prescribed Pairs Is EXPTIME-Complete on a Fixed Network",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-28",
+  "version": "1.0.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>For each deadline in a discrete multicommodity network, the target is the largest total volume deliverable to the prescribed sinks by that deadline. Deciding whether one fractional flow attains all targets is EXPTIME-complete on a fixed directed acyclic graph with fixed pairs and unit capacities. Only binary transit times, supplies and the horizon vary. Each separate target is a sum of capped linear functions and is attained by an integral schedule. Simultaneous equality forces a deterministic computation through the timing of shared arc entries.</p><p>With an explicit time expansion, linear programming computes the best simultaneous fraction. For k commodities the worst-case optimal volume factor has supremum k. With L equal to the smaller of the number of time layers and the vertex count, an upper bound of ln L + ln ln L + O(1) and a lower bound of (1 - o(1)) ln L agree to leading order. A binary-input algorithm attains factor k with polynomial time per labeled route. Integral schedules can have unbounded loss for two commodities.</p><p>A separate appendix establishes linear growth of the competitive ratio for mandatory dispatch with two mobile units, bounded service-time ratios and no empty repositioning.</p>",
+  "keywords": [
+    "earliest arrival flows",
+    "multicommodity flows over time",
+    "EXPTIME-completeness",
+    "simultaneous approximation",
+    "online dispatch"
+  ],
+  "license": "cc-by-4.0"
+}
